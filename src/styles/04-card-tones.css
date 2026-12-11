@@ -1,0 +1,7 @@
+/* ---- update 7: tone variety on every card ---- */
+:root{--tone2:#fbefe3}
+:root[data-theme=dark]{--tone2:#352c26}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-theme=dark]){--tone2:#352c26}}
+.card.text,.card.text.v2{background:var(--card)}
+.card.tn1,.card.text.tn1,.card.text.v2.tn1{background:var(--peach)}
+.card.tn2,.card.text.tn2,.card.text.v2.tn2{background:var(--tone2)}

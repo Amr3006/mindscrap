@@ -1,0 +1,33 @@
+# Copy to wrangler.toml and fill in your own values. wrangler.toml is git-ignored.
+# NEVER put the AI API key here: store it with  npx wrangler secret put API_KEY
+name = "mindscrap"
+main = "worker/index.ts"
+compatibility_date = "2025-01-01"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+run_worker_first = ["/api/*"]
+
+[[d1_databases]]
+binding = "DB"
+database_name = "mindscrap"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "mindscrap-files"
+
+[vars]
+TEAM_DOMAIN = "REPLACE_WITH_YOUR_TEAM.cloudflareaccess.com"
+POLICY_AUD = "REPLACE_WITH_ACCESS_APPLICATION_AUD_TAG"
+OWNER_EMAIL = "REPLACE_WITH_YOUR_EMAIL"           # comma separated for several
+SERVICE_CN = "REPLACE_WITH_SERVICE_TOKEN_CLIENT_ID"  # optional, for the iOS Shortcut
+AI_MODEL = "gpt-6.2-sol"
+AI_VISION_MODEL = ""
+AI_BASE_URL = "https://agentrouter.org/v1"
+AI_USER_AGENT = "claude-cli/2.0.0 (external, cli)"
+
+[triggers]
+crons = ["*/10 * * * *"]

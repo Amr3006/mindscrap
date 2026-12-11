@@ -1,0 +1,5 @@
+/* ---- update 11: 2-line summaries, scroll-linked fades ---- */
+.card .b p.clamp{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;text-overflow:ellipsis}
+:root{--fade:1}
+.hero::before{opacity:calc(.6*var(--fade))}
+.bar nav.topics{padding-right:calc(22px*var(--fade));-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px*var(--fade)),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px*var(--fade)),transparent)}

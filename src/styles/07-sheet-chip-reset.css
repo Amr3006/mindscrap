@@ -1,0 +1,5 @@
+/* ---- update 10: chips inside sheets no longer look selected; bar spacing ---- */
+.panel .c:not(.x){background:none;color:var(--mute);border:1px solid var(--line);border-radius:11px;padding:6px 12px;font-size:calc(15px*var(--fs));box-shadow:none}
+.panel .c.sub:not(.x){font-size:calc(13px*var(--fs));padding:4px 10px;border-style:dashed}
+.panel .c.on:not(.x){background:var(--accent);color:#fff;border-color:var(--accent)}
+.bar-in{padding-top:14px;padding-bottom:4px}.strip{padding-bottom:6px}

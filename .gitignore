@@ -1,0 +1,32 @@
+# ---- secrets and local config: NEVER commit ----
+wrangler.toml
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+*.pem
+*.key
+*.p12
+secrets*
+.secrets*
+
+# ---- build output and dependencies ----
+node_modules/
+dist/
+.wrangler/
+
+# ---- personal data and logs ----
+backup-*.sql
+*.log
+
+# ---- local tooling, backups, hand-off notes ----
+HANDOFF.md
+claude-project-goal.txt
+mindscrap-update-*.sh
+github-*.sh
+.publish-*
+.update*-tmp/
+.bak*
+*.bak
+.icon-mode
+.DS_Store

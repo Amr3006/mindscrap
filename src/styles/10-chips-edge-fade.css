@@ -1,0 +1,3 @@
+/* ---- update 13: chips row keeps its right-edge fade when stuck; main topics start a new row in the filter sheet ---- */
+.bar nav.topics{padding-right:22px;-webkit-mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent);mask-image:linear-gradient(to right,#000 calc(100% - 22px),transparent)}
+.fc .brk{flex-basis:100%;height:0}

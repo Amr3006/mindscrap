@@ -1,0 +1,8 @@
+/* ---- update 8 ---- */
+.fab{display:grid;place-items:center;padding:0;line-height:0}
+.panel .x{width:42px;height:42px;margin-bottom:-36px;border-radius:12px;color:var(--ink);background:var(--card)}
+.sheet{touch-action:none;overscroll-behavior:contain}
+.panel{touch-action:pan-y;overscroll-behavior:contain;-webkit-overflow-scrolling:touch}
+.fpanel{overscroll-behavior:contain;touch-action:pan-y}.fscrim{touch-action:none}
+.gal{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;touch-action:pan-x pan-y;scrollbar-width:none}.gal::-webkit-scrollbar{display:none}
+.panel .gal img{flex:0 0 88%;width:88%;max-height:55vh;scroll-snap-align:center}

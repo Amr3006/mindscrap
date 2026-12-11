@@ -1,0 +1,14 @@
+/* ---- update 5: fonts, header gap fix, tag editor ---- */
+:root{--fs:1;--fh:'Cormorant Garamond',Georgia,serif;--fb:Jost,-apple-system,sans-serif}
+:root[data-font=sans]{--fh:Jost,-apple-system,sans-serif}
+:root[data-font=serif]{--fb:Georgia,'Cormorant Garamond',serif}
+:root[data-font=system]{--fh:-apple-system,'SF Pro Display',sans-serif;--fb:-apple-system,'SF Pro Text',sans-serif}
+.hero{min-height:0;padding-bottom:22px}
+.bar{top:env(safe-area-inset-top);padding-top:0;margin-top:0}
+.bar.stuck::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:env(safe-area-inset-top);background:var(--bg)}
+.panel .tagsec .pen{background:none;color:var(--mute);padding:4px 8px;border-radius:9px}
+.panel .tagsec .donebtn{padding:3px 14px;border-radius:9px;font-size:calc(13px*var(--fs))}
+.tg.ed{display:inline-flex;align-items:center;gap:2px;padding:0 2px 0 9px}
+.panel .tg.ed button{background:none;color:var(--mute);padding:2px 7px;border-radius:8px;font-size:calc(12px*var(--fs))}
+.panel .tgin{font-size:16px;padding:4px 10px;border-radius:9px;width:auto;min-width:120px;max-width:100%}
+.panel textarea.mono{font-family:ui-monospace,Menlo,monospace;font-size:calc(13px*var(--fs))}

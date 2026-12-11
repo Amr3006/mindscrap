@@ -1,0 +1,3 @@
+CREATE TABLE IF NOT EXISTS items(id TEXT PRIMARY KEY,kind TEXT,title TEXT,url TEXT,content TEXT,summary TEXT,tags TEXT DEFAULT '',category TEXT,image TEXT,file TEXT,fav INTEGER DEFAULT 0,col TEXT,created INTEGER);
+CREATE TABLE IF NOT EXISTS cache(h TEXT PRIMARY KEY,out TEXT);
+CREATE INDEX IF NOT EXISTS i_created ON items(created DESC);
