@@ -132,20 +132,15 @@ If you rename the Worker (`name = "..."`), your URL changes too (`<name>.<your-s
 
 ```bash
 npx wrangler d1 execute mindscrap --remote --file=schema.sql
-npx wrangler d1 execute mindscrap --remote --file=migrate.sql
-npx wrangler d1 execute mindscrap --remote --file=migrate2.sql
-npx wrangler d1 execute mindscrap --remote --file=migrate3.sql
-npx wrangler d1 execute mindscrap --remote --file=migrate4.sql
-npx wrangler d1 execute mindscrap --remote --file=migrate5.sql
 ```
 
-Run them in this order. If a migration fails with `duplicate column name` or `table already exists`,
-that part is already applied (for example because `schema.sql` already contains it): skip it and continue.
-Verify with:
+`schema.sql` is the complete, current schema and is safe to run more than once. Verify with:
 
 ```bash
 npx wrangler d1 execute mindscrap --remote --command "SELECT name FROM sqlite_master WHERE type='table'"
 ```
+
+**Upgrading an older install?** Fresh installs do not need `migrations/`. If your database was created before a change, apply the files from `migrations/` that it lacks, in order. A `duplicate column name` or `already exists` error means that part is already applied; continue with the next file.
 
 ### 6. Deploy once to get your URL
 
@@ -316,7 +311,7 @@ Uploaded files stay in R2 and become unreachable; delete them in the dashboard i
 
 **Rotate the AI key:** `npx wrangler secret put API_KEY` again.
 
-**Update the app:** pull the new code, `npm install`, run any new `migrate*.sql` once, then `npm run deploy`.
+**Update the app:** pull the new code, `npm install`, apply any new file from `migrations/` once, then `npm run deploy`.
 
 ---
 
@@ -425,7 +420,8 @@ src/
   styles/             ordered CSS layers
 public/               manifest, icons, hero images
 scripts/              reset-db.sh, switch-icon.sh
-schema.sql, migrate*.sql   D1 schema and migrations
+schema.sql                 complete D1 schema (fresh installs)
+migrations/                incremental SQL for upgrading older databases
 wrangler.toml.example      config template (copy to wrangler.toml)
 ```
 
