@@ -155,6 +155,7 @@ export async function itemRoutes(
       for (const m of JSON.parse(it.files || '[]')) await env.FILES.delete(m.key);
       await env.FILES.delete(it.file);
       await env.FILES.delete(`${x[1]}/thumb.jpg`);
+      await env.FILES.delete(`${x[1]}/card.jpg`);
     }
     await env.DB.prepare('DELETE FROM items WHERE id=?').bind(x[1]).run();
     await env.DB.prepare('DELETE FROM item_topics WHERE item_id=?').bind(x[1]).run();
@@ -181,6 +182,13 @@ export async function itemRoutes(
       .bind(text.slice(0, 20000), x[1])
       .run();
     ctx.waitUntil(enrich(env, x[1]));
+    return json({ ok: true });
+  }
+  x = p.match(/^\/api\/items\/([\w-]+)\/cardthumb$/);
+  if (x && m === 'POST') {
+    const th = (await req.formData()).get('thumb') as any; // small JPEG for cards, made on the device
+    if (!th || typeof th === 'string') return json({ error: 'no thumb' }, 400);
+    await env.FILES.put(`${x[1]}/card.jpg`, th.stream(), { httpMetadata: { contentType: 'image/jpeg' } });
     return json({ ok: true });
   }
   x = p.match(/^\/api\/file\/(.+)$/);
