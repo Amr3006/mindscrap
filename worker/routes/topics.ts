@@ -16,7 +16,7 @@ export async function topicRoutes(
   if (p === '/api/topics' && m === 'GET') {
     const ts = await loadTopics(env),
       direct = new Map<string, Set<string>>();
-    for (const l of (await env.DB.prepare('SELECT topic_id t,item_id i FROM item_topics').all())
+    for (const l of (await env.DB.prepare('SELECT it.topic_id t,it.item_id i FROM item_topics it JOIN items x ON x.id=it.item_id WHERE COALESCE(x.archived,0)=0').all())
       .results as any[]) {
       if (!direct.has(l.t)) direct.set(l.t, new Set());
       direct.get(l.t)!.add(l.i);
