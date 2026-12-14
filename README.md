@@ -62,7 +62,11 @@
 - Error log and "Test AI" button inside Settings; editable model names without redeploying.
 - One-command deploy, one-command backup.
 
-
+**Customization**
+- Highly customizable appearance with multiple themes, light and dark modes, and adjustable accent colors.
+- Personalize the browsing experience with different card layouts, grid densities, text sizes, and fonts.
+- Fine-tune summaries, sorting, and other display preferences to make the library feel your own.
+- Changes are saved per device and remembered across sessions.
 
 ## How it works
 
