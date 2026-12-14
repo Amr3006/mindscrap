@@ -1,0 +1,33 @@
+/* ---- update 23: JS masonry (replaces CSS columns, which Safari painted wrongly) + polish ---- */
+
+/* the layout is done by src/components/Masonry.tsx; CSS only provides the numbers */
+:root .masonry,:root .d-compact .masonry{column-width:auto;column-count:auto;column-gap:normal;-webkit-transform:none;transform:none}
+.masonry{position:relative;display:block;width:100%;--mw:160px;--mg:12px;--mv:12px;--mc:0}
+.d-compact .masonry{--mw:110px;--mg:8px;--mv:8px}
+@media(min-width:700px){.masonry{--mw:250px;--mg:16px}.d-compact .masonry{--mw:180px;--mg:8px}}
+.masonry>.card{position:absolute;top:0;left:0;width:var(--cw,160px);margin:0}
+
+/* View settings: columns and spacing (previously column-count / column-gap / margin-bottom) */
+:root[data-v-cols="1"] .masonry{--mc:1}
+:root[data-v-cols="2"] .masonry{--mc:2}
+:root[data-v-cols="3"] .masonry{--mc:3}
+:root[data-v-cols="4"] .masonry{--mc:4}
+:root[data-v-cols="5"] .masonry{--mc:5}
+:root[data-v-gap=flush] .masonry{--mg:0px;--mv:0px}
+:root[data-v-gap=tight] .masonry{--mg:8px;--mv:8px}
+:root[data-v-gap=airy] .masonry{--mg:24px;--mv:24px}
+
+/* hero fades out at the bottom: fully visible until 90% of its height, 10% opacity at 100% */
+.hero::before{-webkit-mask-image:linear-gradient(#000 90%,rgba(0,0,0,.1));mask-image:linear-gradient(#000 90%,rgba(0,0,0,.1))}
+
+/* text overflow: long words, long titles, labels and tags never break a card */
+.card,.card .b{min-width:0}
+.card h3,.card .b p,.card small{overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.card .eb{display:inline-block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;vertical-align:top}
+.ctags span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+:root[data-v-style=overlay] .card:not(.text) .b{max-height:80%;overflow:hidden}
+:root[data-v-style=overlay] .card:not(.text) h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+:root[data-v-style=overlay][data-v-title="1"] .card:not(.text) h3{-webkit-line-clamp:1}
+:root[data-v-style=overlay][data-v-title="2"] .card:not(.text) h3{-webkit-line-clamp:2}
+:root[data-v-style=overlay] .card:not(.text) small{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+:root[data-v-style=minimal] .card:not(.text) h3{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
