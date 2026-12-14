@@ -30,3 +30,4 @@ github-*.sh
 *.bak
 .icon-mode
 .DS_Store
+revert-update-*
