@@ -2,6 +2,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Add } from './components/AddItem';
 import { Card } from './components/Card';
+import { GrainBackground } from './components/GrainBackground';
+import { Masonry } from './components/Masonry';
 import { FilterSheet } from './components/FilterSheet';
 import { ItemSheet } from './components/ItemSheet';
 import { SettingsSheet } from './components/SettingsSheet';
@@ -134,6 +136,7 @@ export default function App() {
   };
   return (
     <div className={`app d-${dens}`}>
+      <GrainBackground />
       {spin && <div className="pull">Refreshing…</div>}
       <div className="hero">
         <div className="wrap">
@@ -246,7 +249,7 @@ export default function App() {
       </div>
       <div className="wrap">
         {err && <p className="err">{err}</p>}
-        <main className="masonry">
+        <Masonry>
           {shown.map((i, n) => (
             <Card
               key={i.id}
@@ -261,7 +264,7 @@ export default function App() {
               }}
             />
           ))}
-        </main>
+        </Masonry>
         {!shown.length && !err && (
           <p className="empty">
             {end
