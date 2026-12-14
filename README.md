@@ -1,15 +1,21 @@
 # Mindscrap
 
-**A private, single-user, [mymind](https://mymind.com)-inspired personal knowledge library that runs entirely on Cloudflare's free tier.**
 
-Save links, notes, code, images (many per post), PDFs and plain text from your phone or computer.
-An AI model gives every item a title, a summary, tags and a place in a topic tree. You browse it as a
-visual masonry grid, search it, filter it, and install it on your iPhone like a native app (PWA).
+**A private, mymind-inspired knowledge library: save links, notes, code, images and PDFs, and let AI title, summarise, tag and file them.**
+**It runs entirely on Cloudflare's free tier.**
 
-It is built for **one person** (you). There are no accounts, no sign-up and no server to maintain.
-It is free and open source: fork it, change it, make it yours.
+[![Cloudflare Workers](https://img.shields.io/badge/Cloudflare-Workers-F38020?style=for-the-badge&logo=cloudflare&logoColor=white)](https://workers.cloudflare.com/)
+[![React](https://img.shields.io/badge/React-18-087ea4?style=for-the-badge&logo=react&logoColor=white)](https://react.dev/)
+[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=for-the-badge&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
+[![PWA](https://img.shields.io/badge/PWA-installable-5a0fc8?style=for-the-badge)](#)
+[![Cost](https://img.shields.io/badge/Cost-free_tier-brightgreen?style=for-the-badge)](#)
+[![License: MIT](https://img.shields.io/github/license/Amr3006/mindscrap?style=for-the-badge)](LICENSE)
 
----
+
+![Hero](./images/hero-showcase.png) 
+![light gallery](./images/light-gallery-showcase.png) 
+![dark gallery](./images/dark-gallery-showcase.png)
+
 
 ## Table of contents
 
@@ -19,21 +25,14 @@ It is free and open source: fork it, change it, make it yours.
 4. [Setup, step by step](#setup-step-by-step)
 5. [Install it on your phone](#install-it-on-your-phone)
 6. [Save from the iOS Share Sheet (Shortcut)](#save-from-the-ios-share-sheet-shortcut)
-7. [Using the app](#using-the-app)
-8. [Configuration reference](#configuration-reference)
-9. [Choosing and configuring the AI](#choosing-and-configuring-the-ai)
-10. [Maintenance](#maintenance)
-11. [Hosting, costs and free-tier limits](#hosting-costs-and-free-tier-limits)
-12. [Security model](#security-model)
-13. [Troubleshooting](#troubleshooting)
-14. [Customising and extending](#customising-and-extending)
-15. [API reference](#api-reference)
-16. [Data model](#data-model)
-17. [Project layout](#project-layout)
-18. [Contributing](#contributing)
-19. [License](#license)
+7. [Configuration reference](#configuration-reference)
+8. [Choosing and configuring the AI](#choosing-and-configuring-the-ai)
+9. [Customising and extending](#customising-and-extending)
+10. [API reference](#api-reference)
+11. [Data model](#data-model)
+12. [Project layout](#project-layout)
+13. [License](#license)
 
----
 
 ## Features
 
@@ -63,7 +62,7 @@ It is free and open source: fork it, change it, make it yours.
 - Error log and "Test AI" button inside Settings; editable model names without redeploying.
 - One-command deploy, one-command backup.
 
----
+
 
 ## How it works
 
@@ -81,7 +80,6 @@ It is free and open source: fork it, change it, make it yours.
 - **Cloudflare Access (Zero Trust)** protects the whole site. The Worker *also* verifies the Access JWT on every request.
 - **AI** is any OpenAI-compatible HTTP endpoint you choose; the API key is a Worker secret.
 
----
 
 ## What you need
 
@@ -90,7 +88,6 @@ It is free and open source: fork it, change it, make it yours.
 - **An AI provider** with an OpenAI-compatible API and an API key (see [Choosing and configuring the AI](#choosing-and-configuring-the-ai)).
 - Optional: an iPhone for the PWA and the Share Sheet Shortcut.
 
----
 
 ## Setup, step by step
 
@@ -202,7 +199,6 @@ Save your first link with the **+** button.
 To change the app icon, see [Maintenance](#maintenance). iOS only reads the icon when the app is added,
 so remove the Home Screen icon and add it again after switching.
 
----
 
 ## Save from the iOS Share Sheet (Shortcut)
 
@@ -228,18 +224,6 @@ Keep the Client Secret private: anyone holding it can write to your library.
 
 `/api/import` also accepts JSON, plain text and a raw file body (`Content-Type: image/*` or `application/pdf`, filename in the `X-Filename` header).
 
----
-
-## Using the app
-
-- **Top bar:** reload, settings, search. Scrolling away leaves a sticky bar with topic chips, a search shortcut and **Filters**.
-- **Topics:** tap a chip to filter; subtopics expand inline; select several (Any/All in the Filters sheet).
-- **Filters sheet:** sort, content type, platform, topics, media format, status, date. Between groups all must match (AND); inside a group any option matches (OR).
-- **Open an item:** edit the title and summary, change topics (`Broad > Narrow`, separate several with `;`), edit tags (pencil), edit the original text of notes/code, favourite, archive, **Re-analyze**, delete, save/share the file.
-- **Pull down** at the top to refresh. Overlays close with the X, a swipe down, a tap outside, or the iOS back gesture.
-- **Settings:** theme, card size, text size, font, summary length, AI model names, Test AI, Tidy topics, error log, sign out.
-
----
 
 ## Configuration reference
 
@@ -264,7 +248,6 @@ Keep the Client Secret private: anyone holding it can write to your library.
 
 **Per-device preferences** (theme, card size, text size, font, summary mode, sort) live in `localStorage` keys starting with `ms_`.
 
----
 
 ## Choosing and configuring the AI
 
@@ -281,84 +264,6 @@ Notes:
 - To use a completely different API, replace the single function `chat()` in `worker/ai/provider.ts`.
 - Analysis output is requested as JSON; prompts live in `worker/ai/analyse.ts` and `worker/services/tidy.ts`.
 
----
-
-## Maintenance
-
-**Backup the database**
-
-```bash
-npx wrangler d1 export mindscrap --remote --output=backup.sql
-```
-
-Backups are git-ignored (`backup-*.sql`). Never commit them: they contain your data.
-
-**Reset the library** (empties items, topics, links and logs; asks you to type `RESET`; makes a backup first)
-
-```bash
-./scripts/reset-db.sh
-```
-
-Uploaded files stay in R2 and become unreachable; delete them in the dashboard if you like.
-
-**Switch the app icon** (light/dark variants live in `public/`)
-
-```bash
-./scripts/switch-icon.sh dark    # or: light | toggle   (add --deploy to deploy immediately)
-```
-
-**See errors:** Settings > Log. Failed analyses show as "will retry…" on the card and are retried by the cron job; **Re-analyze** forces it.
-
-**Rotate the AI key:** `npx wrangler secret put API_KEY` again.
-
-**Update the app:** pull the new code, `npm install`, apply any new file from `migrations/` once, then `npm run deploy`.
-
----
-
-## Hosting, costs and free-tier limits
-
-Everything runs on Cloudflare. For one person this stays inside the free allowances, but limits change, so check Cloudflare's current pricing pages.
-
-- **Workers (free plan):** a small CPU time budget per request (about 10 ms). That is why PDFs are parsed in the browser, not on the server.
-- **D1:** generous free storage and daily reads/writes; a query can bind at most 100 variables (very large multi-topic selections could hit this).
-- **R2:** free monthly storage allowance; may require a payment method on file. Files are private and served only through the authenticated Worker.
-- **Zero Trust:** free plan covers small teams (a team of one is fine).
-- **AI provider:** this is the part that can cost money or be rate-limited, depending on the provider you pick. Prefer a provider with a free tier or cheap small models.
-
-You can also host the frontend elsewhere, but the Worker serves both on purpose to keep one URL, one login and no CORS.
-
----
-
-## Security model
-
-- The whole site sits behind **Cloudflare Access**. The Worker additionally validates the `Cf-Access-Jwt-Assertion` RS256 JWT (signature from your team's certs endpoint, audience, issuer, expiry) and requires your email, or the service token's `common_name`, on every request including `/api/file/*`.
-- **R2 is private.** Files have no public URL.
-- **Secrets:** the AI key is a Worker secret. `wrangler.toml` (your IDs and email) is git-ignored; only `wrangler.toml.example` is committed.
-- It is designed for **one owner**. It is not multi-tenant: everyone allowed by the Access policy sees the same library.
-- The Shortcut's service token grants write access; treat its secret like a password.
-- If you fork this: never commit `wrangler.toml`, `.dev.vars`, backups or tokens. If a secret ever leaks, rotate it immediately (a git history rewrite is not enough).
-
-Found a vulnerability? Please open a private security advisory on GitHub rather than a public issue.
-
----
-
-## Troubleshooting
-
-| Symptom | Likely cause and fix |
-|---|---|
-| `401 unauthorized` / "Could not load" | Access not set up, wrong `POLICY_AUD`/`TEAM_DOMAIN`, or your email is not in `OWNER_EMAIL`. Fix `wrangler.toml` and redeploy. |
-| Items stay "analysing…" or "will retry…" | See Settings > Log. Usually a bad/expired AI key (`401` from the provider), a wrong model name, or a rate limit. Fix, then **Re-analyze**. |
-| `API_KEY secret is not set` | Run `npx wrangler secret put API_KEY` and redeploy. |
-| Error mentions image/vision | Set a vision-capable model in Settings. |
-| `400 ... /v1/responses` | Handled automatically; if it persists check the model name. |
-| A website stays titled by its URL | Some sites block scraping. Add the title yourself or retry later. |
-| HEIC photos do not show | Convert to JPEG in the Shortcut. |
-| PDF has no text/thumbnail | Open the app once; PDFs are processed on your device. Scanned PDFs use the thumbnail with the vision model. |
-| `duplicate column name` during migrations | That migration is already applied; continue with the next. |
-| New icon does not appear on iPhone | Remove the Home Screen icon and add it again. |
-| Local `npm run dev` cannot load data | Expected (no Access JWT locally). Deploy to test. |
-
----
 
 ## Customising and extending
 
@@ -368,7 +273,6 @@ Found a vulnerability? Please open a private security advisory on GitHub rather 
 - **Change the look:** CSS is split in ordered layers in `src/styles/NN-*.css` (later layers intentionally override earlier ones). Check changes on a real phone: iOS safe areas, sticky bars and overscroll behave differently from desktop browsers.
 - **Ideas not built yet:** topic rename/merge UI, offline mode / service worker, export, per-topic views, collections page, multi-user support.
 
----
 
 ## API reference
 
@@ -391,7 +295,6 @@ All endpoints require a valid Access JWT.
 | `POST /api/ai-test` | Check the AI connection. |
 | `GET/DELETE /api/logs` | Read/clear the error log. |
 
----
 
 ## Data model
 
@@ -399,9 +302,8 @@ All endpoints require a valid Access JWT.
 - `topics(id, name, parent_id, description, created)` and `item_topics(item_id, topic_id)`: a tree; items can belong to several branches.
 - `settings(k, v)` and `logs(id, ts, level, msg)`.
 
-Dimensions are deliberately separate: **platform** (YouTube) is not **media format** (video), which is not **topic** (VTubers, Gaming > Minecraft), which is not **content type** (link, note...), **tags** or **status flags**.
+Dimensions are deliberately separate: **platform** (YouTube) is not **media format** (video), which is not **topic** (Youtuber, Gaming > Minecraft), which is not **content type** (link, note...), **tags** or **status flags**.
 
----
 
 ## Project layout
 
@@ -425,19 +327,8 @@ migrations/                incremental SQL for upgrading older databases
 wrangler.toml.example      config template (copy to wrangler.toml)
 ```
 
----
-
-## Contributing
-
-Issues and pull requests are welcome. Please:
-
-- keep it a single-user, free-tier-friendly design;
-- put new code in the matching module;
-- never include real IDs, emails, tokens, backups or screenshots containing private data;
-- test on a real phone for UI changes.
-
----
 
 ## License
 
 MIT. See [LICENSE](LICENSE). Use it, fork it, learn from it.
+
