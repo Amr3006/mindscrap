@@ -1,0 +1,124 @@
+/* ---- updates 21-22: view settings, grain background, flicker fix, image-safe card surfaces ----
+   Rules for view options only apply to NON-default values, so the default look is unchanged. */
+
+/* flicker fix: no hover transform / backdrop-filter / sibling opacity inside the CSS-columns grid */
+.card:hover{transform:none}
+.card{transition:none}
+.card::after{display:none}
+.arw{-webkit-backdrop-filter:none;backdrop-filter:none;opacity:1;transform:none;transition:none;visibility:hidden}
+.card:hover .arw{visibility:visible}
+
+/* images never sit behind or under a card background: the colour lives on the text block (.b) */
+.card:not(.text){background:transparent}
+.card:not(.text) .b{background:var(--card)}
+.card.tn1:not(.text) .b{background:var(--peach)}
+.card.tn2:not(.text) .b{background:var(--tone2)}
+
+/* hero: search bar sits at the bottom of the hero, right above the filter pills */
+.hero{display:flex;min-height:270px;padding-bottom:6px}
+.hero>.wrap{display:flex;flex-direction:column;width:100%}
+.hero .search{margin-top:auto}
+.hero::before{opacity:calc(.7*var(--fade))}
+
+/* grain background */
+.grain-bg{position:fixed;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none;display:block;opacity:0;transition:opacity .9s ease}
+.grain-bg.ready{opacity:1}
+:root[data-v-grain=off] .grain-bg{display:none}
+
+/* settings UI */
+.vh{margin:12px 0 0;font:500 calc(11px*var(--fs))/1 var(--fb);letter-spacing:.16em;text-transform:uppercase;color:var(--accent)}
+.vrow{display:flex;flex-direction:column;gap:6px}
+.vrow .seg button{padding:10px 3px;font-size:calc(13px*var(--fs))}
+.tabs{display:flex;gap:8px}
+.panel .tabs .c:not(.x){flex:1;text-align:center;padding:11px 12px;font-size:calc(16px*var(--fs))}
+
+/* columns, spacing */
+
+/* corners */
+:root{--r:14px}
+:root[data-v-radius=sharp]{--r:4px}
+:root[data-v-radius=round]{--r:26px}
+:root[data-v-radius=extra]{--r:40px}
+:root:not([data-v-radius=soft]) .card{border-radius:var(--r)}
+:root:not([data-v-radius=soft])[data-v-corner=mixed] .card.v1{border-radius:calc(var(--r)*2.7) var(--r) var(--r) var(--r)}
+:root:not([data-v-radius=soft])[data-v-corner=mixed] .card.v2{border-radius:var(--r) var(--r) calc(var(--r)*2.7) var(--r)}
+:root:not([data-v-radius=soft])[data-v-corner=mixed] .card.v3{border-radius:var(--r) calc(var(--r)*2.7) var(--r) var(--r)}
+:root[data-v-corner=diag] .card{border-radius:calc(var(--r)*2.2) var(--r) calc(var(--r)*2.2) var(--r)}
+:root[data-v-corner=even] .card{border-radius:var(--r)}
+
+/* image shape */
+:root[data-v-img=natural] .card img{aspect-ratio:auto;height:auto}
+:root[data-v-img=square] .card img{aspect-ratio:1}
+:root[data-v-img=portrait] .card img{aspect-ratio:4/5}
+:root[data-v-img=tall] .card img{aspect-ratio:2/3}
+:root[data-v-img=landscape] .card img{aspect-ratio:3/2}
+
+/* card colour (image cards: on the text block; text cards: on the card) */
+:root[data-v-bg=plain] .card.text.text.text{background:var(--card)}
+:root[data-v-bg=plain] .card:not(.text) .b.b.b{background:var(--card)}
+:root[data-v-bg=peach] .card.text.text.text{background:var(--peach)}
+:root[data-v-bg=peach] .card:not(.text) .b.b.b{background:var(--peach)}
+:root[data-v-bg=clear] .card.text.text.text{background:transparent}
+:root[data-v-bg=clear] .card:not(.text) .b.b.b{background:transparent}
+
+/* border and shadow */
+:root[data-v-line=none] .card{border-color:transparent}
+:root[data-v-line=bold] .card{border:1.5px solid color-mix(in srgb,var(--ink) 55%,transparent)}
+:root[data-v-line=accent] .card{border:1.5px solid var(--accent)}
+:root[data-v-shadow=none] .card,:root[data-v-shadow=none] .card:hover{box-shadow:none}
+:root[data-v-shadow=lifted] .card,:root[data-v-shadow=lifted] .card:hover{box-shadow:0 22px 46px -18px #6b4a3075}
+:root[data-v-shadow=hard] .card,:root[data-v-shadow=hard] .card:hover{box-shadow:5px 5px 0 color-mix(in srgb,var(--ink) 22%,transparent)}
+
+/* card styles */
+:root[data-v-style=minimal] .card:not(.text){border:7px solid var(--card)}
+:root[data-v-style=minimal] .card.tn1:not(.text){border-color:var(--peach)}
+:root[data-v-style=minimal] .card.tn2:not(.text){border-color:var(--tone2)}
+:root[data-v-style=minimal][data-v-bg=plain] .card.card:not(.text){border-color:var(--card)}
+:root[data-v-style=minimal][data-v-bg=peach] .card.card:not(.text){border-color:var(--peach)}
+:root[data-v-style=minimal][data-v-bg=clear] .card.card:not(.text){border-color:transparent}
+:root[data-v-style=minimal][data-v-shadow=soft] .card:not(.text){box-shadow:none}
+:root[data-v-style=minimal] .card:not(.text) img{border-radius:10px}
+:root[data-v-style=minimal] .card:not(.text) .b{padding:10px 4px 4px}
+:root[data-v-style=minimal] .card:not(.text) h3{margin:0;font:500 calc(14px*var(--fs))/1.25 var(--fb);color:var(--ink)}
+:root[data-v-style=minimal] .card:not(.text) .b p,:root[data-v-style=minimal] .card:not(.text) .eb,:root[data-v-style=minimal] .card:not(.text) small{display:none}
+:root[data-v-style=overlay]{--ov:.55}
+:root[data-v-ov=light]{--ov:.35}
+:root[data-v-ov=strong]{--ov:.8}
+:root[data-v-style=overlay] .card:not(.text) .b{position:absolute;left:0;right:0;bottom:0;padding:48px 14px 14px;background:linear-gradient(rgba(26,18,13,0),rgba(26,18,13,var(--ov)))!important}
+:root[data-v-style=overlay] .card:not(.text) h3{color:#fff;margin:0}
+:root[data-v-style=overlay] .card:not(.text) .b p{display:none}
+:root[data-v-style=overlay] .card:not(.text) small{color:#f3d9c8}
+:root[data-v-style=image] .card:not(.text) .b{display:none}
+
+/* title */
+:root[data-v-title=off] .card h3{display:none}
+:root[data-v-title="1"] .card h3,:root[data-v-title="2"] .card h3{display:-webkit-box;-webkit-box-orient:vertical;overflow:hidden}
+:root[data-v-title="1"] .card h3{-webkit-line-clamp:1}
+:root[data-v-title="2"] .card h3{-webkit-line-clamp:2}
+:root[data-v-titlesz=s] .card h3{font-size:calc(16px*var(--fs))}
+:root[data-v-titlesz=l] .card h3{font-size:calc(26px*var(--fs))}
+:root[data-v-titlesz=xl] .card h3{font-size:calc(32px*var(--fs))}
+:root[data-v-titlesz=s] .d-compact .card h3{font-size:calc(13px*var(--fs))}
+:root[data-v-titlesz=l] .d-compact .card h3{font-size:calc(19px*var(--fs))}
+:root[data-v-titlesz=xl] .d-compact .card h3{font-size:calc(23px*var(--fs))}
+
+/* summary */
+.card .b p.clamp.c1{-webkit-line-clamp:1}
+.card .b p.clamp.c3{-webkit-line-clamp:3}
+:root[data-v-sumfade=faded] .card .b p{opacity:.55;font-size:calc(12.5px*var(--fs))}
+:root[data-v-sumfade=ghost] .card .b p{opacity:.32;font-size:calc(12px*var(--fs))}
+
+/* details */
+:root[data-v-meta=off] .card small{display:none}
+:root[data-v-label=off] .card .eb{display:none}
+:root[data-v-label=outline] .card .eb{background:transparent;box-shadow:inset 0 0 0 1px var(--hair)}
+:root[data-v-label=plain] .card .eb{background:transparent;padding:0}
+:root[data-v-label=plain] .card .eb{color:var(--accent)}
+:root[data-v-arrow=off] .arw{display:none}
+:root[data-v-arrow=always] .arw{visibility:visible}
+.ctags{display:none;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.ctags span{font-size:calc(11px*var(--fs));padding:2px 7px;border-radius:999px;background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--mute)}
+:root[data-v-tags="1"] .ctags,:root[data-v-tags="3"] .ctags,:root[data-v-tags=on] .ctags,:root[data-v-tags=all] .ctags{display:flex}
+:root[data-v-tags="1"] .ctags span:nth-child(n+2){display:none}
+:root[data-v-tags="3"] .ctags span:nth-child(n+4),:root[data-v-tags=on] .ctags span:nth-child(n+4){display:none}
+:root[data-v-style=overlay] .ctags span{background:#ffffff26;color:#fff}

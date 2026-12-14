@@ -1,0 +1,68 @@
+/* ---- update 24: collapsible View sections and live option previews ---- */
+
+/* sections: editorial rows separated by hairlines, serif titles, a quiet chevron */
+.vsecs{display:flex;flex-direction:column}
+.vsec{border-top:.5px solid var(--hair)}
+.vsec:last-child{border-bottom:.5px solid var(--hair)}
+.panel .vsec-h:not(.x){display:flex;align-items:baseline;gap:10px;width:100%;padding:17px 2px;background:none;color:var(--ink);border-radius:0;text-align:left;font:inherit}
+.vsec-t{font:500 calc(24px*var(--fs))/1 var(--fh);letter-spacing:-.01em;transition:color .3s}
+.vsec.open .vsec-t{font-style:italic;color:var(--accent)}
+.vsec-s{flex:1;min-width:0;text-align:right;font-size:calc(12px*var(--fs));color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vsec.open .vsec-s{opacity:0;transition:opacity .2s}
+.vsec-c{flex:none;align-self:center;width:18px;height:18px;fill:none;stroke:var(--mute);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.vsec.open .vsec-c{transform:rotate(180deg)}
+.vsec-b{display:grid;grid-template-rows:0fr;transition:grid-template-rows .45s cubic-bezier(.2,.8,.2,1)}
+.vsec.open .vsec-b{grid-template-rows:1fr}
+.vsec-in{overflow:hidden;min-height:0;visibility:hidden;transition:visibility 0s .45s}
+.vsec.open .vsec-in{visibility:visible;transition-delay:0s}
+.vsec-pad{display:flex;flex-direction:column;gap:16px;padding:2px 2px 22px}
+
+/* previews: open with a haze (blur + fade), collapse the same way */
+.pvwrap{display:grid;grid-template-rows:0fr;opacity:0;filter:blur(10px);transition:grid-template-rows .5s cubic-bezier(.2,.8,.2,1),opacity .45s,filter .5s}
+.pvwrap.open{grid-template-rows:1fr;opacity:1;filter:none}
+.pvclip{overflow:hidden;min-height:0}
+.pv{padding:4px 0 8px}
+.pvbox{max-height:300px;overflow:hidden;padding:10px;border-radius:18px;background:color-mix(in srgb,var(--ink) 4%,transparent);-webkit-mask-image:linear-gradient(#000 80%,transparent);mask-image:linear-gradient(#000 80%,transparent)}
+.pvgrid{--pg:12px;display:flex;flex-wrap:wrap;gap:var(--pg);align-items:flex-start}
+:root[data-v-gap=flush] .pvgrid{--pg:0px}
+:root[data-v-gap=tight] .pvgrid{--pg:8px}
+:root[data-v-gap=airy] .pvgrid{--pg:24px}
+.pvgrid .card{position:relative;flex:0 0 calc((100% - (var(--n) - 1)*var(--pg))/var(--n));width:auto;margin:0;cursor:default}
+.pv .card img{border-radius:0;max-height:none}
+.pv-d,.pv .card img.pv-d{display:none}
+:root[data-theme=dark] .pv .card img.pv-l{display:none}
+:root[data-theme=dark] .pv .card img.pv-d{display:block}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-theme=dark]) .pv .card img.pv-l{display:none}:root:not([data-theme=light]):not([data-theme=dark]) .pv .card img.pv-d{display:block}}
+/* changes animate only after the preview has finished opening */
+.pv[data-anim="1"] .pvgrid{transition:gap .4s}
+.pv[data-anim="1"] .pvgrid .card{transition:flex-basis .5s cubic-bezier(.2,.8,.2,1),border-radius .4s,box-shadow .4s,border-color .4s,background-color .4s}
+.pv[data-anim="1"] .pvgrid .card img,.pv[data-anim="1"] .pvgrid .card .b{transition:aspect-ratio .45s,border-radius .4s,padding .35s,background-color .4s}
+
+/* card entrance preview */
+@keyframes pvFocus{from{opacity:0;transform:translateY(34px) scale(.96);filter:blur(10px)}to{opacity:1;transform:none;filter:none}}
+@keyframes pvRise{from{opacity:0;transform:translateY(34px) scale(.96)}to{opacity:1;transform:none}}
+@keyframes pvFade{from{opacity:0}to{opacity:1}}
+.pvbox.en[data-mode=focus] .card{animation:pvFocus .75s cubic-bezier(.2,.9,.25,1.08) both}
+.pvbox.en[data-mode=rise] .card{animation:pvRise .75s cubic-bezier(.2,.9,.25,1.08) both}
+.pvbox.en[data-mode=fade] .card{animation:pvFade .75s ease both}
+
+/* reveal point preview: a tiny screen with a dashed line */
+.pvreveal{display:flex;flex-direction:column;align-items:center;gap:8px}
+.pvscr{position:relative;width:96px;height:150px;border-radius:16px;border:.5px solid var(--hair);overflow:hidden;background:var(--bg)}
+.pvscr .pc{position:absolute;left:8px;right:8px;height:34px;border-radius:8px;background:var(--peach)}
+.pvscr .pl{position:absolute;left:0;right:0;border-top:1.5px dashed var(--accent)}
+.pv[data-anim="1"] .pvscr .pc{transition:opacity .4s}
+.pv[data-anim="1"] .pvscr .pl{transition:top .5s cubic-bezier(.2,.8,.2,1)}
+
+/* background preview: a swatch of the grainy gradient (live drifts, settle drifts once then stops) */
+.pvgrain{--g0:#f3d6c0;--g1:#f8e6d8;position:relative;height:120px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,var(--g0),var(--g1) 45%,var(--bg));background-size:100% 240%}
+:root[data-theme=dark] .pvgrain{--g0:#3a2a20;--g1:#2a2019}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]):not([data-theme=dark]) .pvgrain{--g0:#3a2a20;--g1:#2a2019}}
+.pvgrain::after{content:"";position:absolute;inset:0;opacity:.3;mix-blend-mode:multiply;background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/></filter><rect width='100%' height='100%' filter='url(%23n)' opacity='.6'/></svg>")}
+@keyframes pvDrift{from{background-position:0 0}to{background-position:0 100%}}
+.pvgrain.g-live{animation:pvDrift 3.5s ease-in-out infinite alternate}
+.pvgrain.g-on{animation:pvDrift 4s cubic-bezier(.1,.7,.3,1) 1 forwards}
+.pvgrain.g-off{background:var(--bg)}
+.pvgrain.g-off::after{display:none}
+
+@media(prefers-reduced-motion:reduce){.pvwrap,.vsec-b,.vsec-c{transition:none}.pvbox.en .card,.pvgrain{animation:none!important}}
