@@ -1,4 +1,5 @@
 // Prompt + parsing for item analysis (title, summary, tags, format, topics).
+import { cfg } from '../lib/db';
 import { chat, pj, textModel, visionModel } from './provider';
 import type { Env } from '../types';
 
@@ -6,8 +7,9 @@ export async function analyse(
   env: Env,
   a: { url: string | null; title: string; text: string; img: string | null; more?: string[]; tree: string },
 ) {
+  const lang = (await cfg(env, 'ai_lang')) || 'English'; // chosen in Settings; applies to new analyses only
   const p =
-    `You catalog items for a private knowledge library. ALWAYS write in ENGLISH, translating from any language.
+    `You catalog items for a private knowledge library. ALWAYS write the title, summary and tags in ${lang}, translating from any language (do not answer in the language of the content unless it is ${lang}). Reuse existing topic names exactly as they are; write only NEW topic names in ${lang}.
 EXISTING TOPIC TREE (subjects):
 ${a.tree || '(empty)'}
 Return ONLY JSON: {"title":"short descriptive title, max 8 words","summary":"1-2 sentences: what it is and why it is useful","tags":["3-8 lowercase attribute tags: format (short, video, tutorial, collab), people, style, brand, price..."],"category":"MEDIA FORMAT: video|short|article|tutorial|repository|document|podcast|design|code|recipe|research|quote|product|place|other","topics":[["Broad","Narrow"]]}

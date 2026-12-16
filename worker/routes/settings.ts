@@ -19,10 +19,11 @@ export async function settingsRoutes(
       model_default: env.AI_MODEL,
       vision_default: env.AI_VISION_MODEL || '',
       key_set: !!env.API_KEY,
+      ai_lang: (await cfg(env, 'ai_lang')) || 'English',
     });
   if (p === '/api/settings' && m === 'PUT') {
     const j = await req.json<any>();
-    for (const k of ['ai_model', 'ai_vision_model'])
+    for (const k of ['ai_model', 'ai_vision_model', 'ai_lang'])
       if (k in j)
         await env.DB.prepare('INSERT OR REPLACE INTO settings VALUES(?,?)')
           .bind(k, String(j[k]).trim().slice(0, 100))

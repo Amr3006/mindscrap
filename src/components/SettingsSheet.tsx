@@ -6,6 +6,33 @@ import { ViewSettings } from './ViewSettings';
 import type { Prefs } from '../hooks/usePrefs';
 import { api } from '../lib/api';
 
+// Languages offered for AI output (most widely used ones, including Arabic): [English name sent to the model, native name]
+const LANGS: [string, string, string][] = [
+  ['English', 'English', 'en'],
+  ['Arabic', 'العربية', 'ar'],
+  ['Spanish', 'Español', 'es'],
+  ['French', 'Français', 'fr'],
+  ['German', 'Deutsch', 'de'],
+  ['Portuguese', 'Português', 'pt'],
+  ['Italian', 'Italiano', 'it'],
+  ['Russian', 'Русский', 'ru'],
+  ['Turkish', 'Türkçe', 'tr'],
+  ['Hindi', 'हिन्दी', 'hi'],
+  ['Chinese', '中文', 'zh'],
+  ['Japanese', '日本語', 'ja'],
+  ['Korean', '한국어', 'ko'],
+  ['Bengali', 'বাংলা', 'bn'],
+  ['Indonesian', 'Bahasa Indonesia', 'id'],
+];
+// language names written in the chosen language (Intl.DisplayNames), e.g. English shows as the Arabic word for English when Arabic is chosen
+const nameIn = (loc: string, code: string, fallback: string) => {
+  try {
+    return new (Intl as any).DisplayNames([loc], { type: 'language' }).of(code) || fallback;
+  } catch {
+    return fallback;
+  }
+};
+
 export function SettingsSheet({ prefs, onTidied }: { prefs: Prefs; onTidied: () => void }) {
   const { theme, setTheme } = prefs;
   const [tab, setTab] = useState('general');
@@ -90,6 +117,29 @@ export function SettingsSheet({ prefs, onTidied }: { prefs: Prefs; onTidied: () 
             placeholder={cfg?.vision_default || 'same as AI model'}
             onBlur={(e) => saveCfg('ai_vision_model', e.target.value)}
           />
+          <label>AI language (new items)</label>
+          <div className="langs">
+            {LANGS.map(([name, native, code]) => {
+              const sel = LANGS.find((l) => l[0] === (cfg?.ai_lang || 'English'))?.[2] || 'en';
+              const sub = nameIn(sel, code, name);
+              return (
+                <button
+                  key={name}
+                  className={'lang' + ((cfg?.ai_lang || 'English') === name ? ' on' : '')}
+                  onClick={() => saveCfg('ai_lang', name)}
+                >
+                  <b lang={code}>{native}</b>
+                  <i lang={sel} className={/^[\p{Script=Latin}\p{Script=Cyrillic}\s]+$/u.test(sub) ? '' : 'nl'}>
+                    {sub}
+                  </i>
+                </button>
+              );
+            })}
+          </div>
+          <small className="hint">
+            New saves are titled, summarised and tagged in this language. Items you already saved stay as they are
+            (Re-analyze on an item converts that one).
+          </small>
           <div className="row">
             <button onClick={test}>Test AI</button>
             <button onClick={tidy}>Tidy topics</button>
