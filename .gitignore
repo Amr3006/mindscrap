@@ -31,3 +31,4 @@ github-*.sh
 .icon-mode
 .DS_Store
 revert-update-*
+.mindscrap-setup
