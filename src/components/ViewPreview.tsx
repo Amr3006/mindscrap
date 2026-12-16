@@ -1,7 +1,7 @@
 // Small preview shown above the option you just changed in Settings > View.
 // It reuses the real card markup, CSS and masonry layout, so it always shows exactly what the current settings do. It opens
 // with a haze-in, closes when you change another option, and only animates changes that happen while it is already open.
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from 'react';
 import { Masonry } from './Masonry';
 import type { Prefs } from '../hooks/usePrefs';
 import type { V } from '../lib/view';
@@ -18,6 +18,40 @@ const CARDS = [
   { img: 0, eb: 'Note', t: 'Ideas for the shelf', s: 'Reclaimed wood, three levels, space for plants and a lamp.', m: 'Home', tags: ['diy', 'wood', 'plants'], tone: 1, b: 4 },
   { img: 3, eb: 'Design', t: 'Palette of warm neutrals', s: 'Cream, peach, terracotta and charcoal, with one soft blue.', m: 'Colour', tags: ['palette', 'warm'], tone: 0, b: 0 },
 ];
+
+// The preview lays its cards out at the REAL width of the app (so it has the same number of columns and the same card size as
+// the library) and scales that picture down to fit the box, so whole cards, several columns and several rows are visible at once.
+function Fit({ className = '', mode, children }: { className?: string; mode?: string; children: ReactNode }) {
+  const box = useRef<HTMLDivElement>(null);
+  const inner = useRef<HTMLDivElement>(null);
+  const [m, setM] = useState({ v: 358, z: 0.6, h: 0 });
+  useLayoutEffect(() => {
+    const el = box.current;
+    const inn = inner.current;
+    if (!el || !inn) return;
+    const calc = () => {
+      const v = Math.max(280, Math.min(document.documentElement.clientWidth, 1400) - 32); // width of the real card area
+      const p = el.clientWidth - 20;
+      const z = Math.min(1, p / v);
+      const h = Math.round(inn.offsetHeight * z);
+      setM((o) => (o.v === v && o.z === z && o.h === h ? o : { v, z, h }));
+    };
+    calc();
+    const ro = new ResizeObserver(calc);
+    ro.observe(inn);
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, []);
+  return (
+    <div ref={box} className={('pvbox ' + className).trim()} data-mode={mode}>
+      <div className="pvfit" style={{ width: m.v * m.z, height: m.h }}>
+        <div ref={inner} className="pvin" style={{ width: m.v, transform: `scale(${m.z})` }}>
+          {children}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 const REVEAL: Record<string, number> = { early: 0.9, mid: 0.75, late: 0.6 };
 
@@ -65,9 +99,9 @@ export function ViewPreview({ open, rev, kind, v, prefs }: { open: boolean; rev:
   if (mounted) {
     if (kind === 'enter') {
       body = (
-        <div className="pvbox pv2 en" data-mode={v.enter} key={rev}>
-          <Masonry>{CARDS.slice(0, 6).map((c, i) => card(c, i, { animationDelay: i * 110 + 'ms' }))}</Masonry>
-        </div>
+        <Fit className="pv2 en" mode={v.enter} key={rev}>
+            <Masonry>{CARDS.slice(0, 6).map((c, i) => card(c, i, { animationDelay: i * 110 + 'ms' }))}</Masonry>
+          </Fit>
       );
     } else if (kind === 'reveal') {
       const line = REVEAL[v.reveal] ?? 0.75;
@@ -86,9 +120,9 @@ export function ViewPreview({ open, rev, kind, v, prefs }: { open: boolean; rev:
       body = <div className={`pvgrain g-${v.grain}`} key={rev} />;
     } else {
       body = (
-        <div className="pvbox">
-          <Masonry>{CARDS.map((c, i) => card(c, i))}</Masonry>
-        </div>
+        <Fit>
+            <Masonry>{CARDS.map((c, i) => card(c, i))}</Masonry>
+          </Fit>
       );
     }
   }

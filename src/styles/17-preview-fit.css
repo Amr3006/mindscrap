@@ -1,0 +1,4 @@
+/* ---- update 27: previews show the real layout, scaled down to fit ---- */
+.pvbox{max-height:min(520px,64vh);padding:10px}
+.pvfit{margin:0 auto;overflow:hidden;position:relative}
+.pvin{transform-origin:0 0}
