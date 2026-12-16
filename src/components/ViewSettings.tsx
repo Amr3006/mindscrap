@@ -1,7 +1,7 @@
 // Settings > View: customise how the library looks without changing the app's colours or essence.
 // Options live in collapsible sections; changing an option opens a live preview right above it (see ViewPreview).
 import { useEffect, useState, type ReactNode } from 'react';
-import { Seg } from './ui';
+import { Chip, Seg } from './ui';
 import { ViewPreview } from './ViewPreview';
 import type { Prefs } from '../hooks/usePrefs';
 import { LOOK_KEYS, VIEW0, applyView, readView, writeView, type V } from '../lib/view';
@@ -11,13 +11,23 @@ const ONOFF: O = [['on', 'On'], ['off', 'Off']];
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 // Presets change the look only (not motion or background); the controls below can still be tuned afterwards.
+// Ideas: Gallery/Mosaic/Moodboard (mymind, Cosmos, Savee boards), Journal (Notion gallery), Polaroid (instant-photo mats),
+// Poster (full-bleed covers), Index (Raindrop-style headlines), Soft (rounded, warm), Bold (hard shadows), Editorial (magazine overlays).
 const PRESETS: Record<string, { v: V; sum: string; dens: string }> = {
   classic: { v: {}, sum: 'clamp', dens: 'comfortable' },
   gallery: { v: { style: 'minimal', img: 'square', corner: 'even', label: 'off', meta: 'off', titlesz: 's' }, sum: 'off', dens: 'comfortable' },
   editorial: { v: { style: 'overlay', img: 'portrait', radius: 'round', label: 'plain', meta: 'off', shadow: 'lifted' }, sum: 'off', dens: 'comfortable' },
   mosaic: { v: { style: 'image', img: 'natural', radius: 'soft', corner: 'even', gap: 'tight', line: 'none', shadow: 'none', arrow: 'off' }, sum: 'off', dens: 'compact' },
   bold: { v: { line: 'bold', shadow: 'hard', radius: 'sharp', corner: 'even', label: 'outline', titlesz: 'l', bg: 'plain' }, sum: 'c3', dens: 'comfortable' },
+  journal: { v: { img: 'landscape', corner: 'even', bg: 'plain', shadow: 'none', titlesz: 'l', label: 'plain', tags: '3' }, sum: 'full', dens: 'comfortable' },
+  polaroid: { v: { style: 'minimal', img: 'square', radius: 'sharp', corner: 'even', shadow: 'lifted', gap: 'airy', titlesz: 's', label: 'off', meta: 'off' }, sum: 'off', dens: 'comfortable' },
+  moodboard: { v: { style: 'image', img: 'natural', radius: 'round', corner: 'even', line: 'none', arrow: 'off' }, sum: 'off', dens: 'comfortable' },
+  poster: { v: { style: 'overlay', img: 'tall', radius: 'sharp', corner: 'even', gap: 'flush', line: 'none', shadow: 'none', ov: 'strong', label: 'plain', meta: 'off', titlesz: 'l' }, sum: 'off', dens: 'comfortable' },
+  soft: { v: { img: 'portrait', radius: 'extra', corner: 'even', bg: 'peach', line: 'none', shadow: 'lifted', gap: 'airy' }, sum: 'clamp', dens: 'comfortable' },
+  index: { v: { img: 'landscape', corner: 'even', gap: 'tight', title: '2', titlesz: 's', label: 'off', tags: '1' }, sum: 'off', dens: 'compact' },
 };
+const PRESET_NAMES: [string, string][] = [...Object.keys(PRESETS).map((k): [string, string] => [k, cap(k)]), ['custom', 'Custom']];
+const BASE: V = Object.fromEntries(LOOK_KEYS.map((k) => [k, VIEW0[k]]));
 
 function Section({ id, title, hint, open, onToggle, children }: { id: string; title: string; hint?: string; open: boolean; onToggle: (id: string) => void; children: ReactNode }) {
   return (
@@ -53,6 +63,12 @@ export function ViewSettings({ prefs }: { prefs: Prefs }) {
     Object.entries(p).forEach(([k, x]) => writeView(k, x));
     setV((o) => ({ ...o, ...p }));
   };
+  // which preset matches the current configuration (look options + summary + card size); otherwise "custom"
+  const cur =
+    Object.entries(PRESETS).find(([, p]) => {
+      const want = { ...BASE, ...p.v };
+      return LOOK_KEYS.every((k) => v[k] === want[k]) && prefs.sum === p.sum && prefs.dens === p.dens;
+    })?.[0] ?? 'custom';
   const Row = (k: string, label: string, control: ReactNode, kind = 'grid') => (
     <div className="vrow" key={k}>
       <label>{label}</label>
@@ -65,7 +81,8 @@ export function ViewSettings({ prefs }: { prefs: Prefs }) {
     Row(k, label, <Seg v={val} s={(x) => { fn(x); touch(k); }} o={o} />);
   const preset = (name: string) => {
     const p = PRESETS[name];
-    many({ ...Object.fromEntries(LOOK_KEYS.map((k) => [k, VIEW0[k]])), ...p.v });
+    if (!p) return; // "Custom" is only an indicator
+    many({ ...BASE, ...p.v });
     prefs.setSum(p.sum);
     prefs.setDens(p.dens);
     touch('presets');
@@ -81,7 +98,15 @@ export function ViewSettings({ prefs }: { prefs: Prefs }) {
     <>
       <small className="hint">Change how the library looks. Colours stay in theme; only layout, shapes and details change. Change any option to see a preview.</small>
       <div className="vsecs">
-        {sec('presets', 'Presets', 'Start from a look', Row('presets', 'Pick a look', <Seg v="" s={preset} o={[['classic', 'Classic'], ['gallery', 'Gallery'], ['editorial', 'Editorial'], ['mosaic', 'Mosaic'], ['bold', 'Bold']]} />))}
+        {sec('presets', 'Presets', `${cap(cur)} look`, Row('presets', 'Pick a look', (
+          <div className="vchips">
+            {PRESET_NAMES.map(([k, l]) => (
+              <Chip key={k} on={cur === k} onClick={() => preset(k)}>
+                {l}
+              </Chip>
+            ))}
+          </div>
+        )))}
         {sec('layout', 'Layout', `${cols} · ${prefs.dens === 'compact' ? 'Compact' : 'Roomy'}`, <>
           {R('cols', 'Columns', [['auto', 'Auto'], ['1', '1'], ['2', '2'], ['3', '3'], ['4', '4'], ['5', '5']])}
           {P('dens', 'Card size', prefs.dens, prefs.setDens, [['comfortable', 'Roomy'], ['compact', 'Compact']])}

@@ -1,7 +1,8 @@
 // Small preview shown above the option you just changed in Settings > View.
-// It reuses the real card markup and CSS, so it always shows exactly what the current settings do. It opens with a haze-in,
-// closes when you change another option, and only animates changes that happen while it is already open.
+// It reuses the real card markup, CSS and masonry layout, so it always shows exactly what the current settings do. It opens
+// with a haze-in, closes when you change another option, and only animates changes that happen while it is already open.
 import { useEffect, useState, type CSSProperties } from 'react';
+import { Masonry } from './Masonry';
 import type { Prefs } from '../hooks/usePrefs';
 import type { V } from '../lib/view';
 
@@ -12,6 +13,10 @@ const CARDS = [
   { img: 3, eb: 'Product', t: 'Ceramic pour-over set', s: 'Matte glaze, soft terracotta, fits one mug.', m: 'Kitchen', tags: ['ceramic', 'coffee'], tone: 2, b: 3 },
   { img: 4, eb: 'Place', t: 'Terrace garden', s: 'Herbs, a small table and the last light of the day.', m: 'Home', tags: ['garden', 'evening', 'plants'], tone: 1, b: 4 },
   { img: 0, eb: 'Quote', t: 'Keep what moves you', s: 'A short line saved for later, with room to breathe.', m: 'Words', tags: ['quote'], tone: 0, b: 2 },
+  { img: 2, eb: 'Article', t: 'Why slow mornings help you think', s: 'Notes on routines, light and the first hour of the day, with a few ideas to try this week.', m: 'Essays', tags: ['habits', 'mornings', 'focus'], tone: 0, b: 1 },
+  { img: 1, eb: 'Recipe', t: 'Winter citrus salad', s: 'Blood orange, fennel and a pinch of flaky salt.', m: 'Food', tags: ['recipe', 'citrus'], tone: 2, b: 3 },
+  { img: 0, eb: 'Note', t: 'Ideas for the shelf', s: 'Reclaimed wood, three levels, space for plants and a lamp.', m: 'Home', tags: ['diy', 'wood', 'plants'], tone: 1, b: 4 },
+  { img: 3, eb: 'Design', t: 'Palette of warm neutrals', s: 'Cream, peach, terracotta and charcoal, with one soft blue.', m: 'Colour', tags: ['palette', 'warm'], tone: 0, b: 0 },
 ];
 
 const REVEAL: Record<string, number> = { early: 0.9, mid: 0.75, late: 0.6 };
@@ -32,7 +37,6 @@ export function ViewPreview({ open, rev, kind, v, prefs }: { open: boolean; rev:
     return () => clearTimeout(t);
   }, [open]);
 
-  const n = v.cols === 'auto' ? (prefs.dens === 'compact' ? 3 : 2) : Math.max(1, +v.cols || 2);
   const sc = prefs.sum === 'clamp' ? 'clamp' : prefs.sum === 'c1' || prefs.sum === 'c3' ? 'clamp ' + prefs.sum : '';
   const card = (c: (typeof CARDS)[number], i: number, extra?: CSSProperties) => (
     <article key={i} className={`card v${i % 4} tn${c.tone} ${c.img ? '' : 'text'}`} style={extra}>
@@ -61,10 +65,8 @@ export function ViewPreview({ open, rev, kind, v, prefs }: { open: boolean; rev:
   if (mounted) {
     if (kind === 'enter') {
       body = (
-        <div className="pvbox en" data-mode={v.enter} key={rev}>
-          <div className="pvgrid" style={{ ['--n' as string]: 2 } as CSSProperties}>
-            {CARDS.slice(0, 4).map((c, i) => card(c, i, { animationDelay: i * 110 + 'ms' }))}
-          </div>
+        <div className="pvbox pv2 en" data-mode={v.enter} key={rev}>
+          <Masonry>{CARDS.slice(0, 6).map((c, i) => card(c, i, { animationDelay: i * 110 + 'ms' }))}</Masonry>
         </div>
       );
     } else if (kind === 'reveal') {
@@ -85,9 +87,7 @@ export function ViewPreview({ open, rev, kind, v, prefs }: { open: boolean; rev:
     } else {
       body = (
         <div className="pvbox">
-          <div className="pvgrid" style={{ ['--n' as string]: n } as CSSProperties}>
-            {CARDS.map((c, i) => card(c, i))}
-          </div>
+          <Masonry>{CARDS.map((c, i) => card(c, i))}</Masonry>
         </div>
       );
     }

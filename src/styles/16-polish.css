@@ -1,0 +1,17 @@
+/* ---- update 26: option fixes, masonry previews, language tiles ---- */
+
+/* options that must always win, also on image cards in Overlay / Minimal (their clamp rules used to override them) */
+:root[data-v-title=off] .card h3{display:none!important}
+:root[data-v-meta=off] .card small{display:none!important}
+:root[data-v-label=off] .card .eb{display:none!important}
+:root[data-v-arrow=off] .arw{display:none!important}
+:root[data-v-style=overlay] .card:not(.text) .b p{color:rgba(255,255,255,.85)}
+
+/* previews use the real masonry layout: cards move to their new column when you change an option */
+.pv .masonry{padding-top:0}
+.pvbox.pv2 .masonry.masonry.masonry{--mc:2}
+.pv[data-anim="1"] .masonry>.card{transition:left .5s cubic-bezier(.2,.8,.2,1),top .5s cubic-bezier(.2,.8,.2,1),width .5s cubic-bezier(.2,.8,.2,1),border-radius .4s,box-shadow .4s,border-color .4s,background-color .4s}
+.pv[data-anim="1"] .masonry>.card img,.pv[data-anim="1"] .masonry>.card .b{transition:aspect-ratio .45s,border-radius .4s,padding .35s,background-color .4s}
+
+/* language tiles: the small label is written in the chosen language; non-Latin scripts must not be letter-spaced or uppercased */
+.lang i.nl{letter-spacing:0;text-transform:none;font-size:calc(12px*var(--fs))}

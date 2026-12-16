@@ -80,13 +80,11 @@
 :root[data-v-style=minimal] .card:not(.text) img{border-radius:10px}
 :root[data-v-style=minimal] .card:not(.text) .b{padding:10px 4px 4px}
 :root[data-v-style=minimal] .card:not(.text) h3{margin:0;font:500 calc(14px*var(--fs))/1.25 var(--fb);color:var(--ink)}
-:root[data-v-style=minimal] .card:not(.text) .b p,:root[data-v-style=minimal] .card:not(.text) .eb,:root[data-v-style=minimal] .card:not(.text) small{display:none}
 :root[data-v-style=overlay]{--ov:.55}
 :root[data-v-ov=light]{--ov:.35}
 :root[data-v-ov=strong]{--ov:.8}
 :root[data-v-style=overlay] .card:not(.text) .b{position:absolute;left:0;right:0;bottom:0;padding:48px 14px 14px;background:linear-gradient(rgba(26,18,13,0),rgba(26,18,13,var(--ov)))!important}
 :root[data-v-style=overlay] .card:not(.text) h3{color:#fff;margin:0}
-:root[data-v-style=overlay] .card:not(.text) .b p{display:none}
 :root[data-v-style=overlay] .card:not(.text) small{color:#f3d9c8}
 :root[data-v-style=image] .card:not(.text) .b{display:none}
 

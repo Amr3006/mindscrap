@@ -1,0 +1,15 @@
+/* ---- update 25: preset chips, AI language picker, larger previews, hero fade ---- */
+.vchips{display:flex;flex-wrap:wrap;gap:8px}
+.panel .vchips .c:not(.x){padding:8px 15px;font-size:calc(15px*var(--fs))}
+.pvbox{max-height:min(460px,58vh)}
+
+/* AI language: themed tiles instead of a plain dropdown */
+.langs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.panel .lang:not(.x){display:block;padding:11px 6px 10px;background:transparent;color:var(--ink);border:.5px solid var(--hair);border-radius:18px;text-align:center;font:inherit;line-height:1.1}
+.lang b{display:block;font:500 calc(20px*var(--fs))/1.15 var(--fh)}
+.lang i{display:block;margin-top:4px;font-style:normal;font-size:calc(10px*var(--fs));letter-spacing:.1em;text-transform:uppercase;color:var(--mute)}
+.panel .lang.on:not(.x){background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.lang.on i{color:var(--bg);opacity:.7}
+
+/* hero art fades to nothing: it ends where the search bar begins; opaque until 80% of its height, then eased down to 0 */
+.hero::before{bottom:calc(34px + 26px*var(--fs));-webkit-mask-image:linear-gradient(#000 80%,rgba(0,0,0,.62) 88%,rgba(0,0,0,.22) 95%,transparent 100%);mask-image:linear-gradient(#000 80%,rgba(0,0,0,.62) 88%,rgba(0,0,0,.22) 95%,transparent 100%)}
