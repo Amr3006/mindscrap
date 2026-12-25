@@ -1,4 +1,3 @@
-// AI provider (OpenAI-compatible, AgentRouter). Swap chat() to change provider.
 import { cfg } from '../lib/db';
 import type { Env } from '../types';
 
@@ -8,58 +7,32 @@ export const pj = (s: string) => {
   return JSON.parse(m[0]);
 };
 
-// ---- AI provider (OpenAI-compatible; AgentRouter). Swap this one function to change provider. ----
-export async function chat(env: Env, model: string, messages: any[]): Promise<string> {
+export async function chat(env: Env, model: string, prompt: string, images: string[] = []): Promise<string> {
   if (!env.API_KEY) throw new Error('API_KEY secret is not set');
-  const base = env.AI_BASE_URL || 'https://agentrouter.org/v1',
-    headers = {
-      Authorization: 'Bearer ' + env.API_KEY,
-      'User-Agent': env.AI_USER_AGENT || 'claude-cli/2.0.0 (external, cli)',
-      'Content-Type': 'application/json',
-    };
-  const mk = 'api:' + model.replace(/[^\w.-]/g, '_'); // remembers which endpoint a model needs
-  if ((await cfg(env, mk)) !== 'responses') {
-    const r = await fetch(base + '/chat/completions', {
+  if (!/^gemini-[a-z0-9.-]+$/i.test(model)) throw new Error('Enter a Gemini model ID in Settings');
+  const parts = [
+    { text: prompt },
+    ...images.map((url) => {
+      const match = /^data:(image\/[\w.+-]+);base64,/.exec(url);
+      if (!match) throw new Error('Expected a base64 image');
+      return { inlineData: { mimeType: match[1], data: url.slice(match[0].length) } };
+    }),
+  ];
+  const response = await fetch(
+    `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
+    {
       method: 'POST',
-      headers,
-      body: JSON.stringify({ model, messages, stream: false }),
-    });
-    const t = await r.text();
-    if (r.ok) {
-      const c = JSON.parse(t).choices?.[0]?.message?.content;
-      if (!c) throw new Error('AI returned empty content');
-      return c;
-    }
-    if (!(r.status === 400 && /\/v1\/responses/.test(t)))
-      throw new Error(`AI ${r.status} (${model}): ${t.slice(0, 200)}`);
-    await env.DB.prepare('INSERT OR REPLACE INTO settings VALUES(?,?)').bind(mk, 'responses').run();
-  }
-  const input = messages.map((m: any) => ({
-    role: m.role,
-    content: (typeof m.content === 'string' ? [{ type: 'text', text: m.content }] : m.content).map(
-      (c: any) =>
-        c.type === 'image_url'
-          ? { type: 'input_image', image_url: c.image_url.url }
-          : { type: 'input_text', text: c.text },
-    ),
-  }));
-  const r = await fetch(base + '/responses', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ model, input, stream: false }),
-  });
-  const t = await r.text();
-  if (!r.ok) throw new Error(`AI ${r.status} (${model}, responses): ${t.slice(0, 200)}`);
-  const j = JSON.parse(t);
-  const c =
-    j.output_text ||
-    (j.output || [])
-      .flatMap((o: any) => o.content || [])
-      .filter((x: any) => x.type === 'output_text')
-      .map((x: any) => x.text)
-      .join('');
-  if (!c) throw new Error('AI returned empty content');
-  return c;
+      headers: { 'Content-Type': 'application/json', 'x-goog-api-key': env.API_KEY },
+      body: JSON.stringify({ contents: [{ role: 'user', parts }] }),
+    },
+  );
+  if (!response.ok) throw new Error(`Gemini ${response.status} (${model}): ${response.statusText}`);
+  const result: { candidates?: { content?: { parts?: { thought?: boolean; text?: string }[] } }[] } =
+    await response.json();
+  const text = result.candidates?.[0]?.content?.parts?.filter((part) => !part.thought)
+    .map((part) => part.text).join('').trim();
+  if (!text) throw new Error('Gemini returned empty content');
+  return text;
 }
 
 export async function textModel(env: Env) {

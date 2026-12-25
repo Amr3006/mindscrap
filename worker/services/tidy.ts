@@ -16,18 +16,13 @@ export async function tidy(env: Env) {
       ).results.map((r: any) => [r.topic_id, r.n]),
     );
     const out = pj(
-      await chat(env, await textModel(env), [
-        {
-          role: 'user',
-          content: `You curate the topic taxonomy of a personal knowledge library. Keep every topic name in the language it is already written in (never translate names). Topics are SUBJECTS in a tree. Lines: id|parent_id|name|item_count.
+      await chat(env, await textModel(env), `You curate the topic taxonomy of a personal knowledge library. Keep every topic name in the language it is already written in (never translate names). Topics are SUBJECTS in a tree. Lines: id|parent_id|name|item_count.
 ${ts.map((t) => [t.id, t.parent_id || '-', t.name, cnt.get(t.id) || 0].join('|')).join('\n')}
 Fix problems:
 1. merges: redundant or overlapping topics (plural/singular, "X videos"/"X shorts"/"X", synonyms) -> merge "from" into the best "into" (prefer the broader or most used). If the dropped name is a meaningful format/attribute, list it in add_tags (lowercase).
 2. groups: 2+ clearly related ROOT topics that deserve a broader parent (e.g. Baking + Recipes -> Food): {"name","children":[ids]}. Do not over-group.
 3. renames: fix ugly or inconsistent names (Title Case, singular).
-Keep meaningful distinctions as subtopics. Be conservative: if unsure, leave it. Return ONLY JSON {"merges":[{"from":"id","into":"id","add_tags":[]}],"groups":[{"name":"","children":["id"]}],"renames":[{"id":"","name":""}]}`,
-        },
-      ]),
+Keep meaningful distinctions as subtopics. Be conservative: if unsure, leave it. Return ONLY JSON {"merges":[{"from":"id","into":"id","add_tags":[]}],"groups":[{"name":"","children":["id"]}],"renames":[{"id":"","name":""}]}`),
     );
     const ids = new Set(ts.map((t) => t.id));
     for (const m of out.merges || []) {

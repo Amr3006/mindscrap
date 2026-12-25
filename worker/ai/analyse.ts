@@ -19,15 +19,9 @@ Topic rules: give 1-3 paths, each root-to-leaf, max depth 3. Use SEVERAL paths w
       ? 'The attached image IS the item: describe what it shows, read visible text, product names and prices.\n'
       : '') +
     `URL: ${a.url || '-'}\nTitle: ${a.title || '-'}\nContent (may be garbled PDF text): ${a.text.slice(0, 4000) || '-'}`;
-  const content: any = a.img
-    ? [
-        { type: 'text', text: p },
-        ...[a.img, ...(a.more || [])].map((u) => ({ type: 'image_url', image_url: { url: u } })),
-      ]
-    : p;
-  const o = pj(
-    await chat(env, a.img ? await visionModel(env) : await textModel(env), [{ role: 'user', content }]),
-  );
+  const images = a.img ? [a.img, ...(a.more || [])] : [];
+  const model = a.img ? await visionModel(env) : await textModel(env);
+  const o = pj(await chat(env, model, p, images));
   if (!o.title || !o.summary) throw new Error('AI answer missing title/summary');
   const paths = (Array.isArray(o.topics) ? o.topics : [])
     .map((x: any) =>

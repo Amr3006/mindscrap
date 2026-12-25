@@ -65,7 +65,7 @@
   Browser / PWA  ──┐
                    ├──►  Cloudflare Access (login)  ──►  Worker  ──┬──►  D1  (items, topics, settings, logs)
   iOS Shortcut  ───┘      (One-time PIN / service token)    │       ├──►  R2  (images, PDFs; private)
-                                                             │       └──►  AI provider (OpenAI-compatible)
+                                                             │       └──►  Google Gemini
                                                    Static assets (the built React app)
                                                    Cron every 10 min: retry failed AI, tidy topics
 ```
@@ -73,13 +73,13 @@
 - **One Cloudflare Worker** serves both the API (`/api/*`) and the static React build.
 - **D1** (SQLite) stores metadata. **R2** stores uploaded files and is only reachable through the authenticated Worker.
 - **Cloudflare Access (Zero Trust)** protects the whole site. The Worker *also* verifies the Access JWT on every request.
-- **AI** is any OpenAI-compatible HTTP endpoint you choose; the API key is a Worker secret.
+- **AI** is Google Gemini via Google AI Studio. The API key is a Worker secret.
 
 ## What you need
 
 - A **Cloudflare account** (free). Workers, D1 and the Zero Trust free plan are used. R2 and Zero Trust may ask for a payment method on file even though this project stays inside the free allowances.
 - **Node.js 18+** and **npm** on your computer.
-- **An AI provider** with an OpenAI-compatible API and an API key (the setup script asks for the base URL, model and key).
+- **A Google AI Studio API key** and a Gemini model ID (default `gemini-3.5-flash-lite`).
 - Optional: an iPhone for the PWA and the Share Sheet Shortcut.
 
 ## Quick start
@@ -95,7 +95,7 @@ writes your local `wrangler.toml` (git-ignored), creates the tables, deploys onc
 Cloudflare dashboard (next section), stores your AI key as a Worker secret and deploys again.
 It only counts as set up after **every** step has finished. If something fails, fix it and run the same command again: finished steps are skipped.
 
-After that, the same command opens a menu: status, redeploy, change the AI key, change the AI provider or models, change the Access login
+After that, the same command opens a menu: status, redeploy, change the AI key, change Gemini models, change the Access login
 values, Shortcut service token, back up the database, apply a migration, reset the database, switch the app icon, live logs and update from GitHub.
 
 Why a script and not Docker? Mindscrap is deployed to Cloudflare from your computer and does not run anywhere else (local development cannot pass

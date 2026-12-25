@@ -24,10 +24,8 @@ TEAM_DOMAIN = "REPLACE_WITH_YOUR_TEAM.cloudflareaccess.com"
 POLICY_AUD = "REPLACE_WITH_ACCESS_APPLICATION_AUD_TAG"
 OWNER_EMAIL = "REPLACE_WITH_YOUR_EMAIL"           # comma separated for several
 SERVICE_CN = "REPLACE_WITH_SERVICE_TOKEN_CLIENT_ID"  # optional, for the iOS Shortcut
-AI_MODEL = "gpt-6.2-sol"
+AI_MODEL = "gemini-3.5-flash-lite"
 AI_VISION_MODEL = ""
-AI_BASE_URL = "https://agentrouter.org/v1"
-AI_USER_AGENT = "claude-cli/2.0.0 (external, cli)"
 
 [triggers]
 crons = ["*/10 * * * *"]

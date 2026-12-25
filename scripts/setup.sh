@@ -60,7 +60,7 @@ set_secret() {
   if npx wrangler secret list 2>/dev/null | grep -q 'API_KEY'; then
     no "An API_KEY secret is already stored. Replace it?" || { ok "Keeping the stored key"; return 0; }
   fi
-  say "Paste your AI provider key when asked. Cloudflare stores it as a secret; it is never written to a file."
+  say "Paste your Google AI Studio API key when asked. Cloudflare stores it as a secret; it is never written to a file."
   npx wrangler secret put API_KEY
 }
 access_values() {
@@ -75,13 +75,10 @@ access_values() {
   setvar TEAM_DOMAIN "$td" && setvar POLICY_AUD "$aud" && setvar OWNER_EMAIL "$em"
 }
 provider_values() {
-  say "Mindscrap works with any OpenAI-compatible provider."
-  ask_var AI_BASE_URL "Base URL (for example https://your-provider.example/v1)" || return 1
+  say "Use a Gemini model ID from Google AI Studio."
   ask_var AI_MODEL "Text model name" || return 1
   ask_var AI_VISION_MODEL "Vision model for images (blank = same as the text model)" optional || return 1
-  if no "Change the User-Agent sent to the provider? (only if your provider requires one)"; then
-    ask_var AI_USER_AGENT "User-Agent" optional || return 1
-  fi
+
 }
 
 # ---- first-time steps ----
@@ -206,7 +203,7 @@ status() {
   say "Worker:    $(cur name)   $(getstate url)"
   say "Database:  $(cur database_name)"
   local k v
-  for k in TEAM_DOMAIN POLICY_AUD OWNER_EMAIL SERVICE_CN AI_BASE_URL AI_MODEL; do
+  for k in TEAM_DOMAIN POLICY_AUD OWNER_EMAIL SERVICE_CN AI_MODEL; do
     v=$(cur "$k"); if [ -n "$v" ]; then ok "$k is set"; else warn "$k is not set"; fi
   done
   if npx wrangler secret list 2>/dev/null | grep -q 'API_KEY'; then ok "API_KEY secret is stored"; else warn "API_KEY secret is missing"; fi
@@ -255,7 +252,7 @@ menu() {
    1) Status
    2) Redeploy
    3) Change the AI key
-   4) Change the AI provider / models
+   4) Change Gemini models
    5) Change the Access login values
    6) Shortcut service token
    7) Back up the database

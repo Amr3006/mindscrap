@@ -35,7 +35,7 @@ export async function settingsRoutes(
       return json({
         ok: true,
         model: await textModel(env),
-        reply: (await chat(env, await textModel(env), [{ role: 'user', content: 'Reply with: OK' }])).slice(
+        reply: (await chat(env, await textModel(env), 'Reply with: OK')).slice(
           0,
           80,
         ),
