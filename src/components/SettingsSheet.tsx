@@ -103,20 +103,6 @@ export function SettingsSheet({ prefs, onTidied }: { prefs: Prefs; onTidied: () 
             ]}
           />
           <small className="hint">Font, text size, layout, cards, images and background are in the View tab.</small>
-          <label>AI model {cfg && !cfg.key_set && <b className="warn">· API key missing</b>}</label>
-          <input
-            key={'m' + cfg?.ai_model}
-            defaultValue={cfg?.ai_model || ''}
-            placeholder={cfg?.model_default || 'model name'}
-            onBlur={(e) => saveCfg('ai_model', e.target.value)}
-          />
-          <label>Vision model (for images; blank = same model)</label>
-          <input
-            key={'v' + cfg?.ai_vision_model}
-            defaultValue={cfg?.ai_vision_model || ''}
-            placeholder={cfg?.vision_default || 'same as AI model'}
-            onBlur={(e) => saveCfg('ai_vision_model', e.target.value)}
-          />
           <label>AI language (new items)</label>
           <div className="langs">
             {LANGS.map(([name, native, code]) => {
@@ -140,6 +126,20 @@ export function SettingsSheet({ prefs, onTidied }: { prefs: Prefs; onTidied: () 
             New saves are titled, summarised and tagged in this language. Items you already saved stay as they are
             (Re-analyze on an item converts that one).
           </small>
+          <label>AI model {cfg && !cfg.key_set && <b className="warn">· API key missing</b>}</label>
+          <input
+            key={'m' + cfg?.ai_model}
+            defaultValue={cfg?.ai_model || ''}
+            placeholder={cfg?.model_default || 'model name'}
+            onBlur={(e) => saveCfg('ai_model', e.target.value)}
+          />
+          <label>Vision model (for images; blank = same model)</label>
+          <input
+            key={'v' + cfg?.ai_vision_model}
+            defaultValue={cfg?.ai_vision_model || ''}
+            placeholder={cfg?.vision_default || 'same as AI model'}
+            onBlur={(e) => saveCfg('ai_vision_model', e.target.value)}
+          />
           <div className="row">
             <button onClick={test}>Test AI</button>
             <button onClick={tidy}>Tidy topics</button>
